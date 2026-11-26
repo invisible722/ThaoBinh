@@ -5,35 +5,111 @@ st.set_page_config(
     page_title="App Kiểm Đếm Tiền", page_icon="💵", layout="centered"
 )
 
-# Tùy chỉnh CSS để căn chỉnh các dòng ngang hàng và tối ưu màn hình iPhone
+# Tùy chỉnh CSS tối ưu chiều cao cho iPhone X (375x812)
 st.markdown(
     """
     <style>
-        /* Thu gọn lề trang */
+        /* Thu gọn lề toàn trang */
         .block-container {
-            padding-top: 1rem;
-            padding-bottom: 2rem;
-            padding-left: 0.8rem;
-            padding-right: 0.8rem;
+            padding-top: 0.45rem !important;
+            padding-bottom: 0.45rem !important;
+            padding-left: 0.65rem !important;
+            padding-right: 0.65rem !important;
+            max-width: 100% !important;
         }
+
+        /* Giảm khoảng cách dọc giữa các thành phần */
+        [data-testid="stVerticalBlock"] {
+            gap: 0.22rem !important;
+        }
+
+        /* Thu gọn tiêu đề & mô tả */
         h1 {
-            font-size: 1.5rem !important;
+            font-size: 1.15rem !important;
+            line-height: 1.2 !important;
+            margin: 0 0 0.1rem 0 !important;
+            padding: 0 !important;
             text-align: center;
         }
-        /* Ép các cột căn giữa theo chiều dọc để chữ và ô input ngang hàng nhau */
+        .sub-hint {
+            font-size: 0.78rem;
+            color: #666;
+            text-align: center;
+            margin: 0 0 0.25rem 0;
+        }
+
+        /* Căn giữa theo chiều dọc cho mỗi hàng mệnh giá */
+        [data-testid="stHorizontalBlock"] {
+            align-items: center !important;
+            gap: 0.35rem !important;
+            margin-bottom: 0 !important;
+        }
         [data-testid="column"] {
-            display: flex;
-            align-items: center;
+            display: flex !important;
+            align-items: center !important;
+            padding: 0 !important;
+            min-height: unset !important;
         }
-        /* Tùy chỉnh lề cho chữ mệnh giá */
+
+        /* Chữ mệnh giá gọn gàng */
         .menh-gia-text {
-            font-size: 1.1rem;
-            font-weight: bold;
+            font-size: 0.92rem;
+            font-weight: 700;
             margin: 0;
+            line-height: 1.1;
+            white-space: nowrap;
         }
+
+        /* Thu nhỏ chiều cao ô number_input và nút +/- */
+        [data-testid="stNumberInput"] {
+            margin-bottom: 0 !important;
+        }
+        [data-testid="stNumberInput"] > div {
+            min-height: 30px !important;
+            height: 30px !important;
+        }
+        [data-testid="stNumberInput"] input {
+            min-height: 30px !important;
+            height: 30px !important;
+            padding-top: 0.1rem !important;
+            padding-bottom: 0.1rem !important;
+            font-size: 0.88rem !important;
+        }
+        [data-testid="stNumberInput"] button {
+            height: 30px !important;
+            width: 30px !important;
+            padding: 0 !important;
+        }
+
+        /* Thu gọn đường kẻ ngang */
+        hr {
+            margin: 0.3rem 0 !important;
+        }
+
+        /* Khối tổng tiền gọn */
+        .total-box {
+            text-align: center;
+            line-height: 1.2;
+            margin: 0.15rem 0 0.25rem 0;
+        }
+        .total-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .total-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #16a34a;
+        }
+
+        /* Nút Reset gọn */
         div.stButton > button {
             width: 100%;
-            border-radius: 8px;
+            border-radius: 7px;
+            min-height: 32px !important;
+            height: 32px !important;
+            padding: 0.15rem 0.5rem !important;
+            font-size: 0.85rem !important;
         }
     </style>
 """,
@@ -41,7 +117,10 @@ st.markdown(
 )
 
 st.title("💵 Kiểm Đếm Tiền Mặt")
-st.write("Nhập số lượng tờ cho từng mệnh giá:")
+st.markdown(
+    "<p class='sub-hint'>Nhập số lượng tờ cho từng mệnh giá:</p>",
+    unsafe_allow_html=True,
+)
 
 menh_gia = [500, 200, 100, 50, 20, 10, 5, 2, 1]
 
@@ -59,8 +138,7 @@ for mg in menh_gia:
 tong_tien = 0
 
 for mg in menh_gia:
-    # Chia tỷ lệ cột: Cột chữ mệnh giá và cột ô nhập số lượng
-    col1, col2 = st.columns([1, 1.8])
+    col1, col2 = st.columns([0.85, 2.15])
 
     with col1:
         st.markdown(
@@ -82,11 +160,14 @@ st.divider()
 
 # Hiển thị kết quả tổng cộng
 st.markdown(
-    f"<div style='text-align: center;'><b>Tổng cộng:</b><br><span style='font-size: 1.4rem; color:green;'><b>{tong_tien:,.0f} VNĐ</b></span></div>",
+    f"""
+    <div class='total-box'>
+        <span class='total-label'>Tổng cộng: </span>
+        <span class='total-value'>{tong_tien:,.0f} VNĐ</span>
+    </div>
+    """,
     unsafe_allow_html=True,
 )
-
-st.write("")
 
 # 2. Nút Reset
 if st.button("🔄 Đặt lại (Reset)"):
